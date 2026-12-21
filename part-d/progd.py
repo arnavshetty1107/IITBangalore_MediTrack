@@ -1,24 +1,24 @@
 import json
 import csv
 def to_csv(inv):
-    with open("D:\\Python_Hackathon\\inventory.csv",'r') as f:
+    with open("inventory.csv",'r') as f:
         reader=csv.DictReader(f)
         fields = reader.fieldnames
-    with open("D:\\Python_Hackathon\\inventory.csv",'w',newline="") as dest:
+    with open("inventory.csv",'w',newline="") as dest:
         writer=csv.DictWriter(dest,fieldnames=fields)
         writer.writeheader()
         writer.writerows(inv)
 def to_json():
-    with open("D:\\Python_Hackathon\\bills.json",'r') as f:
+    with open("bills.json",'r') as f:
         d=json.load(f)
     #call satish func and save new_bill
     new_bill=process_prescription()
     d['bills'].append(new_bill)
-    with open("D:\\Python_Hackathon\\bills.json",'w') as f:
+    with open("bills.json",'w') as f:
         json.dump(d,f)
 def inv_rep():
-    with open("D:\\Python_Hackathon\\inventory.csv",'r') as f:
-        with open("D:\\Python_Hackathon\\bills.json",'r') as f1:
+    with open("inventory.csv",'r') as f:
+        with open("bills.json",'r') as f1:
             c=0
             reader=csv.DictReader(f)
             fields=reader.fieldnames
