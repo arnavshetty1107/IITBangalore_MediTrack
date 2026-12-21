@@ -259,6 +259,7 @@ def process_prescription():
         writer = csv.DictWriter(file, fieldnames=fields)
         writer.writeheader()
         writer.writerows(inventory)
+    sync_inventory()
     bill = {"prescription_id": prescription_id, "patient": patient_name,
             "items": items, "total": total}
     print("\n------ Prescription Summary ------")
@@ -285,9 +286,10 @@ def to_json():
         d=json.load(f)
     #call satish func and save new_bill
     new_bill=process_prescription()
-    d['bills'].append(new_bill)
-    with open("bills.json",'w') as f:
-        json.dump(d,f)
+    if new_bill is not None:
+        d['bills'].append(new_bill)
+        with open("bills.json",'w') as f:
+            json.dump(d,f)
 def inv_rep():
     with open("inventory.csv",'r') as f:
         with open("bills.json",'r') as f1:
@@ -322,8 +324,8 @@ while chk:
         t=analytics()
         print('Top 3 frequently dispensed medicines : ',t[0])
         print('Total pharmacy sales: ',t[1])
-        print('Highest sales value medicine: ',t[2])
-        print('Average prescription amount: ',t[3])
+        print('Highest sales value medicine: ',t[3])
+        print('Average prescription amount: ',t[2])
         print('Low stock medicines : ',t[4])
         print(t[5])
     elif ch == 4:
