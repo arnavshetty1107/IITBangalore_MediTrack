@@ -64,7 +64,7 @@ def check_med_expiry():
     today_days = today_days = int(tyear) * 365 + int(tmonth) * 30 + int(tdate)
 
     for med in inventory:
-        edate,emonth,eyear = med["expiry_date"].split("-")
+        edate,emonth,eyear = med["expiry"].split("-")
         exp_days = int(eyear) * 365 + int(emonth) * 30 + int(edate)
         days_left = exp_days-today_days
 
