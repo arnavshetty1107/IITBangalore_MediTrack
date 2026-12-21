@@ -1,92 +1,47 @@
-import json
-"""
-in a bill-
-bill_id=str()
-pat_name=<name>
-medi_name=[....]-> n medicine nam
-medi_id=[....]-> n medicine ids
-freq=[....]-> n elements, ith element corresponds to qty of ith element of medi_id
-tc=int(<total sum of freq*priceofeachmedi>)
-"""
-"""
-csv file format-
-name-inventory.csv
-with open()...
-fr=csv.DictReader(f)
-fields=fr.fieldnames
-id-str
-name-str
-category-str
-price-float
-quantity-int
-expiry-str
-"""
-import csv
 def analytics():
-    with open('bills.json','r') as f:
-        d=json.load(f)
-    f_bills=d['bills']
-    su=[]
-    d1={}
-    num_sales=0
-
-    for bill in f_bills:
-        for i in range(len(bill['medi_id'])):
-            t=(bill['medi_id'][i],bill['medi_name'][i])
-            if t not in d1:
-                d1[t]=int(bill['freq'][i])
-            else:
-                d1[t]+=int(bill['freq'][i])
-        su+=[int(bill['tc'])]
-        num_sales+=1
-    total_pharmacy_sales=sum(su)
-    val_ord=sorted(list(d1.values()),reverse=True)
-    high_freq=[]
-    if val_ord:
-        if len(val_ord)<3:
-            for i in range(len(val_ord)):
-                for j in d1:
-                    if d1[j]==val_ord[i] and {j: d1[j]} not in high_freq:
-                        high_freq.append({j:d1[j]})
+    bills = load_bills()
+    inventory = load_inventory()
+    quantities = {}
+    sales = {}
+    names = {}
+    total = 0
+    for bill in bills:
+        if "items" in bill:
+            total += float(bill["total"])
+            for item in bill["items"]:
+                medicine_id = str(item["medi_id"])
+                names[medicine_id] = item["med_name"]
+                quantities[medicine_id] = quantities.get(medicine_id, 0) + int(item["freq"])
+                sales[medicine_id] = sales.get(medicine_id, 0) + float(item["amount"])
         else:
-            val_ord_3=val_ord[0:3]
-            for i in range(len(val_ord)):
-                    for j in d1:
-                        if d1[j]==val_ord[i] and {j: d1[j]} not in high_freq:
-                            high_freq.append({j:d1[j]})
-    if len(high_freq)>3:
-        high_freq=high_freq[0:3]
-    average_bill_amount=total_pharmacy_sales/num_sales if num_sales else 0
-
-    highest_sales=0
-    medi=()
-    cat={}
-    low_stock=[]
-    with open('inventory.csv','r',newline='') as f:
-        fr=csv.DictReader(f)
-        fields=fr.fieldnames
-        for i in fr:
-            t=(i['id'],i['name'])
-            qty_sold=d1[t] if t in d1 else 0
-            t_price=qty_sold*float(i['price'])
-            if t_price>highest_sales:
-                highest_sales=t_price
-                medi=t
-            if int(i['quantity'])<=10:
-                low_stock.append((t))
-            if i['category'] in cat:
-                t1=list(t)+[i['quantity'],i['expiry']]
-                cat[i['category']].append(t1)
-            else:
-                t1=list(t)+[i['quantity'],i['expiry']]
-                cat[i['category']]=[t1]
-    out="Summary of inventory by category: \n"
-    for i in cat:
-        out+=f"Category : {i} \n"
-        for j in cat[i]:
-            out+=f"Medicine ID: {j[0]}, Medicine name: {j[1]}, has quantity: {j[2]} and expires on {j[3]} \n"
-
-    return (high_freq,total_pharmacy_sales,average_bill_amount,medi,low_stock,out)
+            total += float(bill["tc"])
+            for i in range(len(bill["medi_id"])):
+                medicine_id = str(bill["medi_id"][i])
+                names[medicine_id] = bill["medi_name"][i]
+                quantity = int(bill["freq"][i])
+                quantities[medicine_id] = quantities.get(medicine_id, 0) + quantity
+                medicine = find_medicine(inventory, medicine_id)
+                if medicine is not None:
+                    sales[medicine_id] = sales.get(medicine_id, 0) + quantity * medicine["price"]
+    top = sorted(quantities, key=quantities.get, reverse=True)[:3]
+    highest = max(sales, key=sales.get) if sales else None
+    categories = {}
+    for medicine in inventory:
+        category = medicine["category"]
+        categories[category] = categories.get(category, 0) + medicine["quantity"]
+    return {"top": [(names[mid], quantities[mid]) for mid in top],
+            "total": round(total, 2), "average": round(total / len(bills), 2) if bills else 0,
+            "highest": (names[highest], round(sales[highest], 2)) if highest else None,
+            "categories": categories}
 
 
+def show_analytics():
+    data = analytics()
+    print("Top 3 medicines:", data["top"])
+    print("Total sales:", format(data["total"], ".2f"))
+    print("Highest sales value:", data["highest"])
+    print("Average prescription amount:", format(data["average"], ".2f"))
+    print("Low stock:")
+    low_stock()
+    print("Inventory quantity by category:", data["categories"])
 
