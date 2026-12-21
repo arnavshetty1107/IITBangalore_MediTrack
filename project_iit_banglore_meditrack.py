@@ -312,11 +312,11 @@ chk=True
 while chk:
     print('Enter 1. for medicine inventory management, 2. for prescription processing, 3. pharmacy analytics, 4. for reports and data management 5. to exit')
     ch=int(input())
-    if i==1:
+    if ch==1:
         menu()
-    elif i==2:
+    elif ch==2:
         to_json()
-    elif i==3:
+    elif ch==3:
         t=analytics()
         print('Top 3 frequently dispensed medicines : ',t[0])
         print('Total pharmacy sales: ',t[1])
@@ -324,9 +324,9 @@ while chk:
         print('Average prescription amount: ',t[3])
         print('Low stock medicines : ',t[4])
         print(t[5])
-    elif i==4:
+    elif ch==4:
         inv_rep()
-    elif i==5:
+    elif ch==5:
         chk=False
     else:
         print('Invalid input')
