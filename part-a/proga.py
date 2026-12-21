@@ -59,8 +59,8 @@ def med_low_stock():
         print("no element has low stock")
         return
 def check_med_expiry():
-    today_date=input("Enter today's date in dd/mm/yyyy format")
-    tdate,tmonth,tyear = today_date.split("/")
+    today_date=input("Enter today's date in dd-mm-yyyy format")
+    tdate,tmonth,tyear = today_date.split("-")
     today_days = today_days = int(tyear) * 365 + int(tmonth) * 30 + int(tdate)
 
     for med in inventory:
