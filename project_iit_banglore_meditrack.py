@@ -1,12 +1,4 @@
-"""
-in a bill-
-bill_id=str()
-pat_name=<name>
-medi_name=[....]-> n medicine nam
-medi_id=[....]-> n medicine ids
-freq=[....]-> n elements, ith element corresponds to qty of ith element of medi_id
-tc=int(<total sum of freq*priceofeachmedi>)
-"""
+
 """
 csv file format-
 name-inventory.csv
