@@ -82,10 +82,18 @@ def analytics():
 
     return (high_freq,total_pharmacy_sales,average_bill_amount,medi,low_stock,out)
 inventory = []
-with open("inventory.csv",'r') as f:
-        reader=csv.DictReader(f)
+
+def sync_inventory():
+    inventory.clear()
+    with open("inventory.csv", "r", newline="") as f:
+        reader = csv.DictReader(f)
         for row in reader:
+            row["id"] = int(row["id"])
+            row["price"] = float(row["price"])
+            row["quantity"] = int(row["quantity"])
             inventory.append(row)
+
+sync_inventory()
 
 def add_med():
     med_id = int(input("Enter the medicine ID: "))
@@ -319,8 +327,10 @@ while chk:
         print('Average prescription amount: ',t[3])
         print('Low stock medicines : ',t[4])
         print(t[5])
-    elif ch==4:
-        inv_rep()
+    elif choice == 4:
+        update_med_qty()
+        to_csv(inventory)
+
     elif ch==5:
         chk=False
     else:
